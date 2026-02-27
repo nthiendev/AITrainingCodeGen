@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage Match Priority</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap v3.4.1 CSS -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+    
+    <!-- jQuery UI v1.13.2 CSS -->
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/smoothness/jquery-ui.css">
+    
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Source Sans Pro', sans-serif;
+            background: #f5f5f5;
+            color: #212221;
+        }
+
+        /* Top Navigation Bar */
+        .topnav {
+            height: 55px;
+            background: linear-gradient(90deg, #01374f 0%, #075484 26.623%, #007dbc 53.365%, #29abe2 85.096%, #77d5f3 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .topnav-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topnav-logo {
+            height: 19px;
+            font-weight: 700;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .topnav-client {
+            color: #77d5f3;
+            font-size: 12px;
+            font-weight: 400;
+            margin-left: 5px;
+        }
+
+        .topnav-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .user-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #c8c8c8;
+            display: inline-block;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 100%;
+            margin: 20px;
+            background: #fff;
+            
+        }
+
+        /* Header Section */
+        .page-header-section {
+            padding: 24px 32px 16px;
+            background: #fff;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 300;
+            color: #212221;
+            margin: 20px 0 16px 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .btn-cancel {
+            border-radius: 30px;
+            padding: 7px 20px;
+            font-size: 14px;
+            border: 1px solid #e6e7e8;
+            background: #fff;
+            color: #212221;
+        }
+
+        .btn-save {
+            border-radius: 30px;
+            padding: 7px 20px;
+            font-size: 14px;
+            background: #16a44a;
+            color: #fff;
+            border: none;
+            font-weight: 600;
+        }
+
+        .header-description {
+            font-size: 16px;
+            line-height: 24px;
+            color: #212221;
+            margin: 16px 0 0 0;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: #f8f8f9;
+            padding: 16px 32px;
+            border-bottom: 1px solid #e6e7e8;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #58595b;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .filter-value {
+            font-size: 12px;
+            color: #212221;
+        }
+
+        .results-count {
+            font-size: 12px;
+            font-weight: 600;
+            color: #212221;
+        }
+
+        .reset-link {
+            color: #007dbc;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-left: auto;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            background: #fff;
+            padding: 16px 32px;
+            border-bottom: 1px solid #e6e7e8;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            width: 200px;
+        }
+
+        .search-box .form-control {
+            border-radius: 20px;
+            font-size: 12px;
+            padding-left: 35px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-add-group {
+            border-radius: 30px;
+            font-size: 12px;
+            padding: 6px 16px;
+            background: #16a44a;
+            color: #fff;
+            border: none;
+        }
+
+        .checkbox-label {
+            font-size: 12px;
+            color: #212221;
+            margin-left: 5px;
+        }
+
+        /* Table Section */
+        .table-container {
+            background: #fff;
+            padding: 0 32px 32px;
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            min-width: 1400px;
+            background: #fff;
+            margin-top: 16px;
+        }
+
+        .data-table thead {
+            background: #f8f8f9;
+        }
+
+        .data-table th {
+            font-size: 11px;
+            font-weight: 600;
+            color: #58595b;
+            text-transform: uppercase;
+            padding: 12px 8px;
+            border: 1px solid #e6e7e8;
+            vertical-align: middle;
+        }
+
+        .data-table td {
+            font-size: 12px;
+            color: #212221;
+            padding: 8px;
+            border: 1px solid #e6e7e8;
+            vertical-align: middle;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f8f8f9;
+        }
+
+        .form-control-sm {
+            height: 28px;
+            font-size: 12px;
+            padding: 4px 8px;
+        }
+
+        .remove-icon {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .freeze-checkbox {
+            margin: 0;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 1200px) {
+            .filter-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Drag and drop placeholder */
+        .ui-sortable-placeholder {
+            background: #e3f2fd !important;
+            border: 2px dashed #29abe2 !important;
+            visibility: visible !important;
+            height: 40px !important;
+        }
+
+        .ui-sortable-helper {
+            background: #fff;
+            border: 1px solid #29abe2;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Modal styling */
+        .modal-content {
+            border-radius: 8px;
+        }
+
+        .modal-header {
+            background: #fff3cd;
+            border-bottom: 1px solid #ffc107;
+        }
+
+        .modal-warning {
+            background: #fff3cd;
+        }
+
+        .modal-info {
+            background: #d1ecf1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <div class="topnav">
+        <div class="topnav-left">
+            <div class="topnav-logo">CompAnalyst</div>
+            <div class="topnav-client">Salary Test</div>
+        </div>
+        <div class="topnav-right">
+            <span class="user-avatar"></span>
+            <span style="font-weight: 600; font-size: 14px; margin-left: 5px;">User</span>
+            <span class="caret"></span>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Header Section -->
+        <div class="page-header-section">
+            <div class="header-top">
+                <div>
+                    <div style="display: flex; align-items: center;">
+                        <strong style="font-size: 14px;">CompAnalyst</strong>
+                        <span style="color: #77d5f3; font-size: 12px; margin-left: 8px;">Salary Test</span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-cancel">Cancel</button>
+                    <button class="btn btn-save">
+                        <span class="glyphicon glyphicon-ok"></span> Save
+                    </button>
+                </div>
+            </div>
+            <h1 class="header-title">Manage Match Priority</h1>
+            <p class="header-description">
+                Manage the hierarchy of your survey job matches in relation to your company job by adjusting the Match Group and Priority assigned. The survey job in Priority #1 in each group is independent of one another, while the corresponding survey job match priorities in a single group are lower priority alternatives to the first survey job match listed in that group. Please note you may need to side scroll horizontally on this page to view all of the data.
+            </p>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-row">
+                <div class="filter-item">
+                    <span class="results-count">56 Results</span>
+                </div>
+                <div class="filter-item">
+                    <span class="filter-label">Job Family</span>
+                    <span class="filter-value">16 Families</span>
+                </div>
+                <div class="filter-item">
+                    <span class="filter-label">Job Level</span>
+                    <span class="filter-value">10 Levels</span>
+                </div>
+                <div class="filter-item">
+                    <span class="filter-label">Filter Label</span>
+                    <span class="filter-value">Official • Draft • All</span>
+                </div>
+                <div class="filter-item">
+                    <span class="filter-label">Survey</span>
+                    <span class="filter-value">All (3)</span>
+                </div>
+                <span class="reset-link">Reset All</span>
+            </div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <label>
+                <input type="checkbox" id="showUpdatedJobs">
+                <span class="checkbox-label">Show only just updated jobs</span>
+            </label>
+            
+            <div class="search-box" style="position: relative;">
+                <span class="glyphicon glyphicon-search search-icon"></span>
+                <input type="text" class="form-control" placeholder="Search...">
+            </div>
+            
+            <button class="btn btn-add-group">
+                <span class="glyphicon glyphicon-plus"></span> Add Group 1
+            </button>
+            
+            <label>
+                <span class="checkbox-label">Show Survey Fields</span>
+                <input type="checkbox" id="showSurveyFields">
+            </label>
+            
+            <label>
+                <span class="checkbox-label">Show Adjustments</span>
+                <input type="checkbox" id="showAdjustments">
+            </label>
+            
+            <div style="margin-left: auto; display: flex; gap: 10px;">
+                <span class="glyphicon glyphicon-filter" style="font-size: 18px; cursor: pointer;"></span>
+                <span class="glyphicon glyphicon-th-list" style="font-size: 18px; cursor: pointer;"></span>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="table-container">
+            <table class="table table-bordered data-table" id="priorityTable">
+                <thead>
+                    <tr>
+                        <th style="width: 120px;">Company Job Code</th>
+                        <th style="width: 100px;">Job Level</th>
+                        <th style="width: 100px;">Filter Label</th>
+                        <th style="width: 80px;">Survey</th>
+                        <th style="width: 80px;">Match Group</th>
+                        <th style="width: 150px;">Priority #1<br>Survey Job Code</th>
+                        <th style="width: 150px;">Priority #2<br>Survey Job Code</th>
+                        <th style="width: 150px;">Priority #3<br>Survey Job Code</th>
+                        <th style="width: 80px;">Freeze</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Sample Row 1 -->
+                    <tr data-row-id="1">
+                        <td>1004</td>
+                        <td>M04</td>
+                        <td>1</td>
+                        <td>
+                            <span class="glyphicon glyphicon-remove-circle remove-icon" style="color: #d9534f;"></span>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option>MF-PRIM-M4</option>
+                                <option>MF-SEC-M4</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                                <option>Radford - Global Compensation Database</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                                <option>Radford - Global Compensation Database</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                                <option>Radford - Global Compensation Database</option>
+                            </select>
+                        </td>
+                        <td class="text-center">
+                            <input type="checkbox" class="freeze-checkbox">
+                        </td>
+                    </tr>
+
+                    <!-- Sample Row 2 -->
+                    <tr data-row-id="2">
+                        <td>1004</td>
+                        <td>M04</td>
+                        <td>1</td>
+                        <td>
+                            <span class="glyphicon glyphicon-remove-circle remove-icon" style="color: #d9534f;"></span>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option>MF-PRIM-M4</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td class="text-center">
+                            <input type="checkbox" class="freeze-checkbox">
+                        </td>
+                    </tr>
+
+                    <!-- Sample Row 3 -->
+                    <tr data-row-id="3">
+                        <td>1004</td>
+                        <td>M04</td>
+                        <td>1</td>
+                        <td>
+                            <span class="glyphicon glyphicon-remove-circle remove-icon" style="color: #d9534f;"></span>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option>MF-PRIM-M4</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td class="text-center">
+                            <input type="checkbox" class="freeze-checkbox">
+                        </td>
+                    </tr>
+
+                    <!-- Sample Row 4 -->
+                    <tr data-row-id="4">
+                        <td>1004</td>
+                        <td>M04</td>
+                        <td>1</td>
+                        <td>
+                            <span class="glyphicon glyphicon-remove-circle remove-icon" style="color: #d9534f;"></span>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option>MF-PRIM-M4</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td class="text-center">
+                            <input type="checkbox" class="freeze-checkbox">
+                        </td>
+                    </tr>
+
+                    <!-- Sample Row 5 -->
+                    <tr data-row-id="5">
+                        <td>1004</td>
+                        <td>M04</td>
+                        <td>1</td>
+                        <td>
+                            <span class="glyphicon glyphicon-remove-circle remove-icon" style="color: #d9534f;"></span>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option>MF-PRIM-M4</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm">
+                                <option value="">Add Priority</option>
+                            </select>
+                        </td>
+                        <td class="text-center">
+                            <input type="checkbox" class="freeze-checkbox">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Warning Modal (Frame 28) -->
+    <div class="modal fade" id="warningModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header modal-warning">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">
+                        <span class="glyphicon glyphicon-warning-sign"></span> Warning
+                    </h4>
+                </div>
+                <div class="modal-body">
+                    <p>Placing more than 250 jobs in several pay markets at one time may take some time. We recommend selecting under 250 jobs to ensure optimal performance.</p>
+                    <p><strong>Would you still like to proceed with all of your company jobs?</strong></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">No, cancel</button>
+                    <button type="button" class="btn btn-primary">Yes, proceed</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Confirmation Modal (Frame 29) -->
+    <div class="modal fade" id="saveModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header modal-info">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title">
+                        <span class="glyphicon glyphicon-question-sign"></span> Save Confirmation
+                    </h4>
+                </div>
+                <div class="modal-body">
+                    <p>You have made changes on the Manage Match Priority page that have not been saved yet. Unsaved changes will not be exported. Do you want to save these changes before exporting?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">No, export without saving</button>
+                    <button type="button" class="btn btn-primary">Yes, save & export</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- jQuery UI v1.13.2 -->
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+    
+    <!-- Bootstrap v3.4.1 JS -->
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Initialize sortable table rows
+            $('#tableBody').sortable({
+                handle: 'td:first-child', // Drag by first column
+                placeholder: 'ui-sortable-placeholder',
+                helper: function(e, tr) {
+                    var $originals = tr.children();
+                    var $helper = tr.clone();
+                    $helper.children().each(function(index) {
+                        $(this).width($originals.eq(index).width());
+                    });
+                    return $helper;
+                },
+                start: function(e, ui) {
+                    ui.placeholder.height(ui.item.height());
+                },
+                update: function(event, ui) {
+                    console.log('Row order changed');
+                    // Add your update logic here
+                }
+            });
+
+            // Remove row functionality
+            $(document).on('click', '.remove-icon', function() {
+                if (confirm('Are you sure you want to remove this row?')) {
+                    $(this).closest('tr').fadeOut(300, function() {
+                        $(this).remove();
+                    });
+                }
+            });
+
+            // Save button
+            $('.btn-save').click(function() {
+                $('#saveModal').modal('show');
+            });
+
+            // Add Group button
+            $('.btn-add-group').click(function() {
+                console.log('Add group clicked');
+                // Add your logic here
+            });
+
+            // Search functionality
+            $('.search-box input').on('keyup', function() {
+                var value = $(this).val().toLowerCase();
+                $('#tableBody tr').filter(function() {
+                    $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+                });
+            });
+
+            // Show/hide columns based on checkboxes
+            $('#showSurveyFields').change(function() {
+                // Add logic to show/hide survey field columns
+                console.log('Show Survey Fields:', this.checked);
+            });
+
+            $('#showAdjustments').change(function() {
+                // Add logic to show/hide adjustment columns
+                console.log('Show Adjustments:', this.checked);
+            });
+
+            $('#showUpdatedJobs').change(function() {
+                // Add logic to filter updated jobs
+                console.log('Show Updated Jobs:', this.checked);
+            });
+
+            // Freeze checkbox
+            $('.freeze-checkbox').change(function() {
+                var row = $(this).closest('tr');
+                if (this.checked) {
+                    row.addClass('frozen');
+                    // Disable sortable for this row
+                    row.addClass('ui-sortable-disabled');
+                } else {
+                    row.removeClass('frozen');
+                    row.removeClass('ui-sortable-disabled');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

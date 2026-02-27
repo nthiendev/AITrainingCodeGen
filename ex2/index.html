@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Salutary Data Search — Internal Portal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --brand:#1a3c6e; --brand2:#2563eb; --accent:#0ea5e9;
+      --danger:#dc2626; --success:#16a34a; --warn:#d97706;
+      --bg:#f1f5f9; --card:#ffffff; --border:#cbd5e1;
+      --text:#1e293b; --muted:#64748b; --radius:8px;
+      --shadow:0 1px 4px rgba(0,0,0,.12);
+    }
+    body { font-family:"Segoe UI",system-ui,sans-serif; font-size:14px; background:var(--bg); color:var(--text); min-height:100vh; }
+
+    /* Login */
+    #loginOverlay { position:fixed; inset:0; background:linear-gradient(135deg,var(--brand) 0%,#0f2447 100%); display:flex; align-items:center; justify-content:center; z-index:9999; }
+    #loginOverlay.hidden { display:none; }
+    .login-card { background:var(--card); border-radius:12px; padding:40px 36px; width:380px; box-shadow:0 8px 32px rgba(0,0,0,.3); }
+    .login-logo { text-align:center; margin-bottom:24px; }
+    .login-logo .shield { font-size:40px; display:block; margin-bottom:6px; }
+    .login-logo h1 { font-size:20px; font-weight:700; color:var(--brand); }
+    .login-logo p { font-size:12px; color:var(--muted); margin-top:2px; }
+    .login-card label { display:block; font-weight:600; margin-bottom:4px; font-size:13px; }
+    .login-card input { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:var(--radius); font-size:14px; margin-bottom:16px; transition:border-color .2s; }
+    .login-card input:focus { outline:none; border-color:var(--brand2); }
+    .login-notice { background:#fffbeb; border:1px solid #fde68a; border-radius:6px; padding:8px 12px; font-size:12px; color:#92400e; margin-bottom:20px; }
+    .btn-login { width:100%; padding:10px; background:var(--brand2); color:#fff; border:none; border-radius:var(--radius); font-size:15px; font-weight:600; cursor:pointer; }
+    .btn-login:hover { background:var(--brand); }
+    #loginError { color:var(--danger); font-size:12px; margin-top:8px; text-align:center; min-height:18px; }
+
+    /* Top bar */
+    #topBar { background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:space-between; padding:0 24px; height:52px; box-shadow:0 2px 6px rgba(0,0,0,.2); position:sticky; top:0; z-index:100; }
+    .topBar-left { display:flex; align-items:center; gap:10px; }
+    .topBar-left h1 { font-size:16px; font-weight:700; }
+    .topBar-left .sub { font-size:11px; opacity:.75; }
+    .topBar-right { display:flex; align-items:center; gap:16px; font-size:13px; }
+    .topBar-right .badge { background:rgba(255,255,255,.15); border-radius:20px; padding:3px 10px; display:flex; align-items:center; gap:5px; }
+    .topBar-right .dot { width:7px; height:7px; border-radius:50%; background:#4ade80; }
+    #btnLogout { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.25); color:#fff; padding:4px 12px; border-radius:20px; cursor:pointer; font-size:12px; }
+    #btnLogout:hover { background:rgba(255,255,255,.25); }
+
+    /* Layout */
+    #app { display:none; flex-direction:column; min-height:100vh; }
+    #app.visible { display:flex; }
+    main { flex:1; padding:24px; max-width:1400px; margin:0 auto; width:100%; }
+
+    /* Cards */
+    .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px 24px; margin-bottom:20px; }
+    .card-title { font-size:13px; font-weight:700; color:var(--brand); text-transform:uppercase; letter-spacing:.6px; margin-bottom:16px; display:flex; align-items:center; gap:6px; border-bottom:1px solid var(--border); padding-bottom:10px; }
+
+    /* Search form */
+    .search-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:12px 16px; }
+    .field-group { display:flex; flex-direction:column; gap:4px; }
+    .field-group label { font-size:12px; font-weight:600; color:var(--muted); }
+    .field-group input,.field-group select { padding:8px 10px; border:1px solid var(--border); border-radius:6px; font-size:13px; transition:border-color .2s,box-shadow .2s; }
+    .field-group input:focus,.field-group select:focus { outline:none; border-color:var(--brand2); box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+    .search-actions { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; align-items:center; }
+    .btn { padding:8px 18px; border-radius:6px; font-size:13px; font-weight:600; cursor:pointer; border:none; display:inline-flex; align-items:center; gap:6px; transition:filter .15s; }
+    .btn:hover { filter:brightness(1.08); }
+    .btn-primary { background:var(--brand2); color:#fff; }
+    .btn-secondary { background:var(--bg); color:var(--text); border:1px solid var(--border); }
+    .btn-success { background:var(--success); color:#fff; }
+    .btn:disabled { opacity:.5; cursor:not-allowed; filter:none; }
+
+    /* Controls */
+    .controls-row { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:14px; }
+    .controls-row .left { flex:1; display:flex; align-items:center; gap:10px; }
+    .controls-row .right { display:flex; align-items:center; gap:8px; }
+    .result-count { font-size:13px; color:var(--muted); }
+    .result-count strong { color:var(--text); }
+
+    /* Level chips */
+    .filter-row { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+    .filter-chip { display:flex; align-items:center; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:20px; padding:4px 12px; font-size:12px; font-weight:600; color:var(--brand2); cursor:pointer; user-select:none; transition:background .15s; }
+    .filter-chip:hover { background:#dbeafe; }
+    .filter-chip.active { background:var(--brand2); color:#fff; border-color:var(--brand2); }
+
+    /* Table */
+    .table-wrapper { overflow-x:auto; border-radius:6px; border:1px solid var(--border); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    thead { background:#f8fafc; }
+    thead th { padding:10px 14px; text-align:left; font-weight:700; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; border-bottom:1px solid var(--border); white-space:nowrap; }
+    thead th.sortable { cursor:pointer; user-select:none; }
+    thead th.sortable:hover { background:#f1f5f9; }
+    thead th .sort-icon { margin-left:4px; opacity:.4; font-size:10px; }
+    thead th.sort-asc .sort-icon, thead th.sort-desc .sort-icon { opacity:1; color:var(--brand2); }
+    tbody tr { border-bottom:1px solid #f1f5f9; transition:background .1s; }
+    tbody tr:last-child { border-bottom:none; }
+    tbody tr:hover { background:#f8fafc; }
+    tbody td { padding:10px 14px; vertical-align:middle; }
+    tbody td.mono { font-family:"Cascadia Code","Consolas",monospace; font-size:12px; }
+    .badge-level { display:inline-block; background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; border-radius:20px; padding:2px 9px; font-size:11px; font-weight:700; }
+    .badge-func { display:inline-block; background:#eff6ff; color:var(--brand2); border-radius:20px; padding:2px 9px; font-size:11px; font-weight:600; }
+    .badge-comp { font-weight:700; color:var(--brand); }
+    .empty-state { text-align:center; padding:48px 24px; color:var(--muted); }
+    .empty-state .icon { font-size:40px; display:block; margin-bottom:8px; }
+
+    /* Pagination */
+    .pagination { display:flex; align-items:center; justify-content:space-between; margin-top:16px; flex-wrap:wrap; gap:8px; }
+    .pagination .info { font-size:12px; color:var(--muted); }
+    .page-btns { display:flex; gap:4px; align-items:center; }
+    .page-btn { padding:5px 10px; border:1px solid var(--border); border-radius:5px; background:var(--card); color:var(--text); font-size:12px; cursor:pointer; min-width:32px; text-align:center; }
+    .page-btn:hover { background:#eff6ff; border-color:var(--brand2); }
+    .page-btn.active { background:var(--brand2); color:#fff; border-color:var(--brand2); }
+    .page-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .page-size-select { padding:4px 8px; border:1px solid var(--border); border-radius:5px; font-size:12px; cursor:pointer; }
+
+    /* Status bar */
+    #statusBar { background:var(--brand); color:rgba(255,255,255,.7); font-size:11px; padding:4px 24px; display:flex; justify-content:space-between; }
+
+    /* Spinner */
+    .spinner { display:none; width:20px; height:20px; border:3px solid #dbeafe; border-top-color:var(--brand2); border-radius:50%; animation:spin .7s linear infinite; }
+    .spinner.active { display:inline-block; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Toast */
+    #toastContainer { position:fixed; bottom:24px; right:24px; display:flex; flex-direction:column; gap:8px; z-index:9998; }
+    .toast { background:#1e293b; color:#fff; padding:10px 16px; border-radius:8px; font-size:13px; min-width:220px; box-shadow:0 4px 12px rgba(0,0,0,.25); display:flex; align-items:center; gap:8px; animation:toastIn .25s ease; }
+    .toast.success { border-left:3px solid #4ade80; }
+    .toast.error   { border-left:3px solid var(--danger); }
+    .toast.info    { border-left:3px solid var(--accent); }
+    @keyframes toastIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginOverlay">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="shield">🛡️</span>
+      <h1>Salutary Data Portal</h1>
+      <p>Internal Use Only — Authorised Personnel Only</p>
+    </div>
+    <div class="login-notice">⚠️ This system contains confidential contact data. Unauthorised access is prohibited.</div>
+    <label for="loginUser">Domain Username</label>
+    <input id="loginUser" type="text" placeholder="e.g. john.doe" autocomplete="username" />
+    <label for="loginPass">Password</label>
+    <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" />
+    <button class="btn-login" onclick="doLogin()">Sign In</button>
+    <div id="loginError"></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div id="topBar">
+    <div class="topBar-left">
+      <span style="font-size:20px">🗄️</span>
+      <div>
+        <h1>Salutary Contact Search</h1>
+        <div class="sub">salarysql58 · Salutary · dbo.tbl_contact</div>
+      </div>
+    </div>
+    <div class="topBar-right">
+      <div class="badge"><div class="dot"></div><span id="userLabel">—</span></div>
+      <button id="btnLogout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- Search Card -->
+    <div class="card">
+      <div class="card-title">🔍 Search Contacts</div>
+      <div class="search-grid">
+        <div class="field-group">
+          <label>PID</label>
+          <input id="sContactID" type="text" placeholder="e.g. 123456" />
+        </div>
+        <div class="field-group">
+          <label>Name</label>
+          <input id="sName" type="text" placeholder="First, last or full name" />
+        </div>
+        <div class="field-group">
+          <label>Email</label>
+          <input id="sEmail" type="text" placeholder="work or personal" />
+        </div>
+        <div class="field-group">
+          <label>Job Function</label>
+          <select id="sJobFunction">
+            <option value="">All Functions</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Job Level</label>
+          <select id="sJobLevel">
+            <option value="">All Levels</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Organisation</label>
+          <input id="sOrgName" type="text" placeholder="Company name" />
+        </div>
+        <div class="field-group">
+          <label>City</label>
+          <input id="sCity" type="text" placeholder="e.g. Chicago" />
+        </div>
+        <div class="field-group">
+          <label>State (2-letter)</label>
+          <input id="sState" type="text" placeholder="e.g. IL" maxlength="2" style="text-transform:uppercase" />
+        </div>
+        <div class="field-group">
+          <label>Industry</label>
+          <select id="sIndustry">
+            <option value="">All Industries</option>
+          </select>
+        </div>
+      </div>
+      <div class="search-actions">
+        <button class="btn btn-primary" onclick="runSearch()">
+          <span class="spinner" id="searchSpinner"></span>
+          <span>Search</span>
+        </button>
+        <button class="btn btn-secondary" onclick="clearSearch()">Clear</button>
+        <button class="btn btn-success" onclick="exportCsv()" id="btnExport" disabled>⬇ Export CSV</button>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted);align-self:center;">All fields optional · combined with AND logic</span>
+      </div>
+    </div>
+
+    <!-- Results Card -->
+    <div class="card" id="resultsCard" style="display:none">
+      <div class="card-title">📋 Search Results</div>
+
+      <!-- Level chips (populated dynamically) -->
+      <div class="filter-row" id="levelFilterRow">
+        <span style="font-size:12px;color:var(--muted);align-self:center;">Filter by Level:</span>
+        <div class="filter-chip active" data-level="" onclick="setLevelFilter(this,'')">All</div>
+      </div>
+
+      <div class="controls-row">
+        <div class="left">
+          <div class="result-count" id="resultCount"></div>
+          <div class="spinner" id="tableSpinner"></div>
+        </div>
+        <div class="right">
+          <label style="font-size:12px;color:var(--muted)">Rows:</label>
+          <select class="page-size-select" id="pageSizeSelect" onchange="changePageSize()">
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+          <label style="font-size:12px;color:var(--muted);margin-left:8px">Sort:</label>
+          <select class="page-size-select" id="quickSortSelect" onchange="quickSort()">
+            <option value="">— Select —</option>
+            <option value="full_name-asc">Name A→Z</option>
+            <option value="full_name-desc">Name Z→A</option>
+            <option value="org_name-asc">Org A→Z</option>
+            <option value="job_level-asc">Level ↑</option>
+            <option value="compensation-desc">Compensation ↓</option>
+            <option value="address1_city-asc">City A→Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table id="resultTable">
+          <thead>
+            <tr>
+              <th class="sortable" data-col="pid" onclick="sortBy('pid')">PID <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="full_name" onclick="sortBy('full_name')">Name <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="work_email" onclick="sortBy('work_email')">Email <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="job_title" onclick="sortBy('job_title')">Job Title <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="job_function" onclick="sortBy('job_function')">Function <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="job_level" onclick="sortBy('job_level')">Level <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="org_name" onclick="sortBy('org_name')">Organisation <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="address1_city" onclick="sortBy('address1_city')">City <span class="sort-icon">⇅</span></th>
+              <th class="sortable" data-col="compensation" onclick="sortBy('compensation')">Compensation <span class="sort-icon">⇅</span></th>
+            </tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="emptyState" style="display:none">
+        <span class="icon">🔎</span>
+        <p>No records found</p>
+        <small>Try broadening your search criteria.</small>
+      </div>
+
+      <div class="pagination" id="paginationArea">
+        <div class="info" id="paginationInfo"></div>
+        <div class="page-btns" id="pageButtons"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="statusBar">
+    <span id="statusLeft">Ready</span>
+    <span id="statusRight">DB: salarysql58 · Salutary · tbl_contact | User: <span id="statusUser">—</span></span>
+  </div>
+</div>
+
+<div id="toastContainer"></div>
+
+<script>
+const API_BASE = "";
+
+let currentUser  = null;
+let pageData     = [];
+let serverTotal  = 0;
+let currentPage  = 1;
+let pageSize     = 10;
+let sortState    = { col:"pid", dir:"asc" };
+let levelFilter  = "";
+
+/* ── LOGIN ── */
+async function doLogin() {
+  const user = document.getElementById("loginUser").value.trim();
+  const pass = document.getElementById("loginPass").value;
+  const err  = document.getElementById("loginError");
+  if (!user || !pass) { err.textContent = "Please enter both fields."; return; }
+  if (pass.length < 4) { err.textContent = "Invalid credentials."; return; }
+  try {
+    const r = await fetch(`${API_BASE}/api/health`);
+    if (!r.ok) throw new Error();
+  } catch { err.textContent = "Cannot reach backend server. Is server.js running?"; return; }
+  currentUser = user;
+  document.getElementById("loginOverlay").classList.add("hidden");
+  document.getElementById("app").classList.add("visible");
+  document.getElementById("userLabel").textContent = user;
+  document.getElementById("statusUser").textContent = user;
+  setStatus(`Logged in as ${user}`);
+  toast("Welcome, " + user + "!", "success");
+  loadDropdowns();
+}
+document.getElementById("loginPass").addEventListener("keydown", e => { if (e.key==="Enter") doLogin(); });
+
+function doLogout() {
+  currentUser = null;
+  document.getElementById("app").classList.remove("visible");
+  document.getElementById("loginOverlay").classList.remove("hidden");
+  document.getElementById("loginUser").value = "";
+  document.getElementById("loginPass").value = "";
+  document.getElementById("loginError").textContent = "";
+  document.getElementById("resultsCard").style.display = "none";
+  document.getElementById("btnExport").disabled = true;
+}
+
+/* ── DROPDOWNS ── */
+async function loadDropdowns() {
+  await Promise.all([loadSelect("/api/contacts/departments","sJobFunction"), loadSelect("/api/contacts/grades","sJobLevel"), loadSelect("/api/contacts/industries","sIndustry")]);
+  // Rebuild level chips
+  try {
+    const r = await fetch(`${API_BASE}/api/contacts/grades`);
+    const data = await r.json();
+    const row = document.getElementById("levelFilterRow");
+    row.innerHTML = `<span style="font-size:12px;color:var(--muted);align-self:center;">Filter by Level:</span>
+      <div class="filter-chip active" data-level="" onclick="setLevelFilter(this,'')">All</div>`;
+    data.forEach(v => {
+      const c = document.createElement("div");
+      c.className="filter-chip"; c.dataset.level=v; c.textContent=v;
+      c.onclick = () => setLevelFilter(c, v);
+      row.appendChild(c);
+    });
+  } catch {}
+}
+
+async function loadSelect(url, selectId) {
+  try {
+    const r    = await fetch(`${API_BASE}${url}`);
+    const data = await r.json();
+    const sel  = document.getElementById(selectId);
+    const first = sel.options[0].outerHTML;
+    sel.innerHTML = first;
+    data.forEach(v => {
+      const o = document.createElement("option");
+      o.value = v; o.textContent = v; sel.appendChild(o);
+    });
+  } catch {}
+}
+
+/* ── BUILD PARAMS ── */
+function buildParams(page) {
+  return {
+    contactID:   document.getElementById("sContactID").value.trim(),
+    name:        document.getElementById("sName").value.trim(),
+    email:       document.getElementById("sEmail").value.trim(),
+    jobFunction: document.getElementById("sJobFunction").value,
+    jobLevel:    levelFilter || document.getElementById("sJobLevel").value,
+    orgName:     document.getElementById("sOrgName").value.trim(),
+    city:        document.getElementById("sCity").value.trim(),
+    state:       document.getElementById("sState").value.trim(),
+    industry:    document.getElementById("sIndustry").value,
+    page, pageSize,
+    sortCol: sortState.col,
+    sortDir: sortState.dir,
+  };
+}
+
+/* ── FETCH ── */
+async function fetchPage(page) {
+  setStatus("Querying tbl_contact …");
+  showSpinner("searchSpinner", true);
+  showSpinner("tableSpinner", true);
+  document.querySelector(".btn-primary").disabled = true;
+  try {
+    const res = await fetch(`${API_BASE}/api/contacts/search`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(buildParams(page)),
+    });
+    if (!res.ok) { const e=await res.json().catch(()=>({})); throw new Error(e.detail||`HTTP ${res.status}`); }
+    const result = await res.json();
+    pageData    = result.data;
+    serverTotal = result.total;
+    currentPage = result.page;
+    renderTable();
+    setStatus(`Query complete — ${serverTotal} record(s) found`);
+    document.getElementById("resultsCard").style.display = "block";
+    document.getElementById("btnExport").disabled = serverTotal===0;
+    toast(`Found ${serverTotal} record(s).`, serverTotal>0?"success":"info");
+  } catch(err) {
+    setStatus(`Error: ${err.message}`);
+    toast(`Query failed: ${err.message}`, "error");
+  } finally {
+    showSpinner("searchSpinner", false);
+    showSpinner("tableSpinner", false);
+    document.querySelector(".btn-primary").disabled = false;
+  }
+}
+
+function runSearch()  { levelFilter=""; resetLevelChips(); fetchPage(1); }
+function clearSearch() {
+  ["sContactID","sName","sEmail","sOrgName","sCity","sState"].forEach(id=>document.getElementById(id).value="");
+  ["sJobFunction","sJobLevel","sIndustry"].forEach(id=>document.getElementById(id).value="");
+}
+
+/* ── LEVEL FILTER ── */
+function setLevelFilter(el, level) {
+  document.querySelectorAll(".filter-chip").forEach(c=>c.classList.remove("active"));
+  el.classList.add("active");
+  levelFilter = level;
+  fetchPage(1);
+}
+function resetLevelChips() {
+  document.querySelectorAll(".filter-chip").forEach((c,i)=>c.classList.toggle("active",i===0));
+}
+
+/* ── SORT ── */
+function sortBy(col) {
+  sortState.dir = (sortState.col===col && sortState.dir==="asc") ? "desc" : "asc";
+  sortState.col = col;
+  document.getElementById("quickSortSelect").value="";
+  updateSortIcons(); fetchPage(1);
+}
+function quickSort() {
+  const val = document.getElementById("quickSortSelect").value;
+  if (!val) return;
+  const [col,dir] = val.split("-");
+  sortState = {col,dir}; updateSortIcons(); fetchPage(1);
+}
+function updateSortIcons() {
+  document.querySelectorAll("thead th[data-col]").forEach(th=>{
+    th.classList.remove("sort-asc","sort-desc");
+    const icon=th.querySelector(".sort-icon");
+    if (th.dataset.col===sortState.col) {
+      th.classList.add(sortState.dir==="asc"?"sort-asc":"sort-desc");
+      icon.textContent=sortState.dir==="asc"?"↑":"↓";
+    } else { icon.textContent="⇅"; }
+  });
+}
+
+function changePageSize() { pageSize=parseInt(document.getElementById("pageSizeSelect").value); fetchPage(1); }
+
+/* ── RENDER TABLE ── */
+function renderTable() {
+  const body  = document.getElementById("resultBody");
+  const empty = document.getElementById("emptyState");
+  const total = serverTotal;
+  const totalPages = Math.max(1, Math.ceil(total/pageSize));
+
+  document.getElementById("resultCount").innerHTML =
+    `<strong>${total}</strong> record(s) found` +
+    (levelFilter ? ` &nbsp;·&nbsp; Level <strong>${levelFilter}</strong>` : "");
+
+  body.innerHTML = "";
+  if (pageData.length===0) {
+    empty.style.display="block";
+    document.getElementById("paginationArea").style.visibility="hidden";
+  } else {
+    empty.style.display="none";
+    document.getElementById("paginationArea").style.visibility="visible";
+    pageData.forEach(r => {
+      const tr = document.createElement("tr");
+      const comp = r.compensation ? `<span class="badge-comp">$${Number(r.compensation).toLocaleString()}</span>` : `<span style="color:var(--muted)">—</span>`;
+      const email = r.work_email
+        ? `<a href="mailto:${esc(r.work_email)}" style="color:var(--brand2);text-decoration:none">${esc(r.work_email)}</a>`
+        : (r.personal_email ? `<a href="mailto:${esc(r.personal_email)}" style="color:var(--muted);text-decoration:none">${esc(r.personal_email)}</a>` : "—");
+      tr.innerHTML = `
+        <td class="mono">${esc(r.pid)}</td>
+        <td><strong>${esc(r.full_name||"")}</strong></td>
+        <td>${email}</td>
+        <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.job_title||'')}">${esc(r.job_title||"—")}</td>
+        <td>${r.job_function?`<span class="badge-func">${esc(r.job_function)}</span>`:"—"}</td>
+        <td>${r.job_level?`<span class="badge-level">${esc(r.job_level)}</span>`:"—"}</td>
+        <td>${esc(r.org_name||"—")}</td>
+        <td>${[r.address1_city,r.address1_state].filter(Boolean).map(esc).join(", ")||"—"}</td>
+        <td>${comp}</td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+  renderPagination(total, totalPages);
+}
+
+/* ── PAGINATION ── */
+function renderPagination(total, totalPages) {
+  const info    = document.getElementById("paginationInfo");
+  const buttons = document.getElementById("pageButtons");
+  const start   = (currentPage-1)*pageSize+1;
+  const end     = Math.min(currentPage*pageSize, total);
+  info.textContent = total===0 ? "" : `Showing ${start}–${end} of ${total}`;
+  buttons.innerHTML = "";
+  const addBtn = (label, page, disabled=false, active=false) => {
+    const btn = document.createElement("button");
+    btn.className="page-btn"+(active?" active":"");
+    btn.textContent=label; btn.disabled=disabled;
+    btn.onclick=()=>fetchPage(page);
+    buttons.appendChild(btn);
+  };
+  addBtn("«",1,currentPage===1);
+  addBtn("‹",currentPage-1,currentPage===1);
+  pageRange(currentPage,totalPages).forEach(p=>{
+    if (p==="…") { const el=document.createElement("span"); el.textContent="…"; el.style.padding="0 4px"; buttons.appendChild(el); }
+    else addBtn(p,p,false,p===currentPage);
+  });
+  addBtn("›",currentPage+1,currentPage===totalPages);
+  addBtn("»",totalPages,currentPage===totalPages);
+}
+function pageRange(cur,total) {
+  if (total<=7) return Array.from({length:total},(_,i)=>i+1);
+  const pages=[1];
+  if (cur>3) pages.push("…");
+  for(let p=Math.max(2,cur-1);p<=Math.min(total-1,cur+1);p++) pages.push(p);
+  if (cur<total-2) pages.push("…");
+  pages.push(total);
+  return pages;
+}
+
+/* ── EXPORT CSV ── */
+async function exportCsv() {
+  if (serverTotal===0) { toast("No data to export.","error"); return; }
+  toast("Preparing export…","info");
+  document.getElementById("btnExport").disabled=true;
+  try {
+    const res = await fetch(`${API_BASE}/api/contacts/search`,{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({...buildParams(1), pageSize:10000}),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const result = await res.json();
+    const cols = ["pid","full_name","first_name","last_name","work_email","personal_email","job_title","job_function","job_level","org_name","org_domain","address1_city","address1_state","job_start_date","compensation","industry","linkedin_url","phone_1_dd","phone_mobile"];
+    const csv = [cols.join(","), ...result.data.map(r=>cols.map(c=>`"${String(r[c]??'').replace(/"/g,'""')}"`).join(","))].join("\r\n");
+    const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href=url; a.download=`Salutary_Export_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+    URL.revokeObjectURL(url);
+    toast(`Exported ${result.data.length} records.`,"success");
+    setStatus(`Exported ${result.data.length} records`);
+  } catch(err) { toast(`Export failed: ${err.message}`,"error"); }
+  finally { document.getElementById("btnExport").disabled=false; }
+}
+
+/* ── UTILS ── */
+function esc(str) { return String(str??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function showSpinner(id,on) { document.getElementById(id).classList.toggle("active",on); }
+function setStatus(msg) { document.getElementById("statusLeft").textContent=msg; }
+function toast(msg,type="info") {
+  const el=document.createElement("div"); el.className=`toast ${type}`;
+  const icons={success:"✅",error:"❌",info:"ℹ️"};
+  el.innerHTML=`<span>${icons[type]??""}</span><span>${msg}</span>`;
+  document.getElementById("toastContainer").appendChild(el);
+  setTimeout(()=>{el.style.opacity="0";el.style.transition="opacity .4s";},2600);
+  setTimeout(()=>el.remove(),3000);
+}
+
+document.addEventListener("keydown", e=>{
+  if (e.key==="Enter" && currentUser && document.activeElement!==document.getElementById("loginPass")) runSearch();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Match Priority - BMP Enhancement 2.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --c-nav-1: #013750;
+            --c-nav-2: #075484;
+            --c-nav-3: #007dbc;
+            --c-nav-4: #29abe2;
+            --c-nav-5: #77d5f3;
+            --c-green: #16a44a;
+            --c-green-hover: #0d7a35;
+            --c-green-light: #6fbe44;
+            --c-blue: #007dbc;
+            --c-blue-light: #29abe2;
+            --c-gray-50: #f8f8f9;
+            --c-gray-100: #e6e7e8;
+            --c-gray-200: #c8c8c8;
+            --c-gray-400: #767676;
+            --c-gray-600: #58595b;
+            --c-black: #212221;
+            --c-white: #ffffff;
+            --c-danger: #d9534f;
+            --c-drag-bg: #e3f7ff;
+            --radius-pill: 30px;
+            --radius-sm: 3px;
+            --font: 'Source Sans Pro', sans-serif;
+        }
+
+        body {
+            font-family: var(--font);
+            color: var(--c-black);
+            background: var(--c-white);
+            min-height: 100vh;
+        }
+
+        /* ─── TOP NAV ─── */
+        .topnav {
+            height: 55px;
+            background: linear-gradient(90deg,
+                var(--c-nav-1) 0%,
+                var(--c-nav-2) 26.6%,
+                var(--c-nav-3) 53.4%,
+                var(--c-nav-4) 85.1%,
+                var(--c-nav-5) 100%);
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+        .topnav-brand {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .topnav-brand-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--c-white);
+        }
+        .topnav-divider {
+            width: 1px;
+            height: 20px;
+            background: rgba(255,255,255,0.5);
+            margin: 0 12px;
+        }
+        .topnav-client {
+            font-size: 12px;
+            color: var(--c-nav-5);
+        }
+        .topnav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--c-white);
+        }
+        .user-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .user-name { font-size: 14px; font-weight: 600; }
+        .caret-icon { font-size: 10px; opacity: 0.8; }
+
+        /* ─── PAGE HEADER ─── */
+        .page-header {
+            background: var(--c-gray-50);
+            border-bottom: 1px solid var(--c-gray-100);
+            padding: 14px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .page-title {
+            font-size: 28px;
+            font-weight: 300;
+            color: var(--c-black);
+        }
+        .page-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        /* ─── BUTTONS ─── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 18px;
+            border-radius: var(--radius-pill);
+            font-family: var(--font);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s, opacity 0.2s;
+            white-space: nowrap;
+            line-height: 1.4;
+        }
+        .btn:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 2px; }
+        .btn-outline {
+            background: var(--c-white);
+            border: 1px solid var(--c-gray-200);
+            color: var(--c-black);
+        }
+        .btn-outline:hover { background: var(--c-gray-50); }
+        .btn-outline.active {
+            background: #e8f4fc;
+            border-color: var(--c-blue);
+            color: var(--c-blue);
+        }
+        .btn-primary {
+            background: var(--c-green);
+            color: var(--c-white);
+            border: 1px solid transparent;
+        }
+        .btn-primary:hover { background: var(--c-green-hover); }
+        .btn-blue {
+            background: var(--c-blue);
+            color: var(--c-white);
+            border: 1px solid transparent;
+        }
+        .btn-blue:hover { background: #006aa3; }
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border-radius: 50%;
+            background: transparent;
+            border: 1px solid var(--c-gray-200);
+            color: var(--c-gray-600);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-family: var(--font);
+        }
+        .btn-icon:hover { background: var(--c-gray-100); }
+
+        /* ─── PAGE BODY ─── */
+        .page-body {
+            padding: 24px 30px 0;
+        }
+        .description {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--c-black);
+            width: 100%;
+            margin-bottom: 16px;
+        }
+        .reset-link-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .reset-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--c-blue);
+            cursor: pointer;
+            margin-bottom: 20px;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        .reset-link:hover { opacity: 0.75; }
+
+        /* ─── FILTER STRIP ─── */
+        .filter-strip {
+            border-top: 1px solid var(--c-gray-100);
+            border-bottom: 1px solid var(--c-gray-100);
+            display: flex;
+            align-items: stretch;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: thin;
+            background: var(--c-white);
+            min-height: 56px;
+        }
+        .filter-strip::-webkit-scrollbar { height: 3px; }
+        .filter-strip::-webkit-scrollbar-thumb { background: var(--c-gray-200); border-radius: 2px; }
+
+        .fs-cell {
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-right: 1px solid var(--c-gray-100);
+            white-space: nowrap;
+            flex-shrink: 0;
+            height: 56px;
+        }
+        .fs-cell:last-child { border-right: none; }
+
+        /* filter dropdown cell */
+        .fs-filter { flex-direction: column; justify-content: center; gap: 2px; cursor: pointer; }
+        .fs-filter:hover { background: var(--c-gray-50); }
+        .fs-filter-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--c-gray-600);
+            letter-spacing: 0.5px;
+        }
+        .fs-filter-value {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--c-black);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .fs-filter-value .chevron { font-size: 8px; color: var(--c-gray-400); }
+
+        /* results count cell */
+        .fs-count {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--c-black);
+            min-width: 90px;
+            justify-content: center;
+        }
+
+        /* tab filter cell */
+        .fs-tabs { gap: 4px; flex-direction: column; justify-content: center; }
+        .fs-tabs .fs-filter-label { margin-bottom: 2px; }
+        .fs-tabs-row { display: flex; gap: 14px; align-items: center; }
+        .fs-tab {
+            font-size: 13px;
+            color: var(--c-gray-400);
+            cursor: pointer;
+            padding-bottom: 2px;
+            border: none;
+            background: none;
+            font-family: var(--font);
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s;
+        }
+        .fs-tab:hover { color: var(--c-black); }
+        .fs-tab.active {
+            color: var(--c-black);
+            font-weight: 600;
+            border-bottom-color: var(--c-green-light);
+        }
+
+        /* checkbox cell */
+        .fs-check { gap: 8px; }
+
+        /* search cell */
+        .fs-search { padding: 0 12px; }
+        .search-pill {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-pill);
+            padding: 4px 12px;
+            height: 34px;
+            background: var(--c-white);
+            min-width: 230px;
+        }
+        .search-pill:focus-within { border-color: var(--c-blue); box-shadow: 0 0 0 2px rgba(0,125,188,0.15); }
+        .search-pill input {
+            border: none;
+            outline: none;
+            font-family: var(--font);
+            font-size: 13px;
+            color: var(--c-black);
+            background: transparent;
+            width: 120px;
+        }
+        .search-pill input::placeholder { color: var(--c-gray-400); }
+
+        /* toggle cell */
+        .fs-toggle { gap: 10px; }
+        .toggle-label { font-size: 13px; font-weight: 600; color: var(--c-black); }
+
+        /* icon cells */
+        .fs-icon { padding: 0 14px; cursor: pointer; }
+        .fs-icon:hover { background: var(--c-gray-50); }
+
+        /* Freeze button in filter strip */
+        .fs-freeze-cell { padding: 0 10px; }
+        .btn-freeze-strip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--c-gray-200);
+            background: var(--c-white);
+            color: var(--c-gray-600);
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+        .btn-freeze-strip:hover { background: var(--c-gray-50); }
+        .btn-freeze-strip.active {
+            background: #e8f4fc;
+            border-color: var(--c-blue);
+            color: var(--c-blue);
+        }
+
+        /* ─── CUSTOM TOGGLE SWITCH ─── */
+        .toggle-switch {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            flex-shrink: 0;
+            display: inline-block;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+        .toggle-track {
+            position: absolute;
+            inset: 0;
+            background: var(--c-gray-200);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.25s;
+        }
+        .toggle-switch input:checked + .toggle-track { background: var(--c-green); }
+        .toggle-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: var(--c-white);
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+            transition: transform 0.25s;
+            pointer-events: none;
+        }
+        .toggle-switch input:checked ~ .toggle-knob { transform: translateX(16px); }
+        .toggle-switch input:focus-visible + .toggle-track {
+            outline: 2px solid var(--c-blue);
+            outline-offset: 2px;
+        }
+
+        /* ─── CUSTOM CHECKBOX ─── */
+        .custom-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--c-black);
+            user-select: none;
+        }
+        .custom-check input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border: 1.5px solid var(--c-gray-200);
+            border-radius: 2px;
+            background: var(--c-white);
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s, border-color 0.15s;
+            position: relative;
+        }
+        .custom-check input[type="checkbox"]:checked {
+            background: var(--c-blue);
+            border-color: var(--c-blue);
+        }
+        .custom-check input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            left: 3px;
+            top: 0px;
+            width: 5px;
+            height: 9px;
+            border: 2px solid white;
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg);
+        }
+        .custom-check input[type="checkbox"]:focus-visible {
+            outline: 2px solid var(--c-blue);
+            outline-offset: 2px;
+        }
+
+
+        /* ─── CUSTOM SELECT DROPDOWN ─── */
+        .cselect {
+            position: relative;
+            width: 100%;
+        }
+        .cselect-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            padding: 5px 8px;
+            background: var(--c-white);
+            border: 1px solid var(--c-gray-200);
+            border-radius: var(--radius-sm);
+            font-family: var(--font);
+            font-size: 12px;
+            color: var(--c-black);
+            cursor: pointer;
+            transition: border-color 0.15s, box-shadow 0.15s;
+            text-align: left;
+        }
+        .cselect-btn:hover { border-color: var(--c-blue); }
+        .cselect-btn.open { border-color: var(--c-blue); box-shadow: 0 0 0 2px rgba(0,125,188,0.15); }
+        .cselect-btn:focus-visible { outline: 2px solid var(--c-blue); outline-offset: 1px; }
+        .cselect-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+        .cselect-text.placeholder { color: var(--c-gray-400); }
+        .cselect-chevron { flex-shrink: 0; font-size: 10px; color: var(--c-gray-400); transition: transform 0.2s; line-height: 1; }
+        .cselect-btn.open .cselect-chevron { transform: rotate(180deg); }
+        .cselect-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 2px);
+            left: 0;
+            min-width: 100%;
+            width: max-content;
+            max-width: 260px;
+            background: var(--c-white);
+            border: 1px solid var(--c-gray-200);
+            border-radius: var(--radius-sm);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.13);
+            z-index: 9999;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .cselect-menu.open { display: block; }
+        .cselect-option {
+            padding: 8px 10px;
+            font-size: 12px;
+            color: var(--c-black);
+            cursor: pointer;
+            transition: background 0.1s;
+            white-space: nowrap;
+        }
+        .cselect-option:hover { background: var(--c-gray-50); }
+        .cselect-option.selected { background: #e8f4fc; color: var(--c-blue); font-weight: 600; }
+
+        /* ─── TABLE SECTION ─── */
+        .table-section {
+            padding: 0px 30px 40px;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--c-gray-100);
+            border-radius: 2px;
+        }
+        .table-wrapper::-webkit-scrollbar { height: 6px; }
+        .table-wrapper::-webkit-scrollbar-thumb { background: var(--c-gray-200); border-radius: 3px; }
+
+        .data-table {
+            width: 100%;
+            min-width: 1060px;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .data-table thead tr {
+            background: var(--c-gray-50);
+        }
+        .data-table th {
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--c-gray-600);
+            border-bottom: 2px solid var(--c-gray-100);
+            border-right: 1px solid var(--c-gray-100);
+            vertical-align: middle;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+        }
+        .data-table th:last-child { border-right: none; }
+
+        .th-inner {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .th-inner:hover { color: var(--c-black); }
+        .sort-icon { font-size: 10px; opacity: 0.45; line-height: 1; }
+
+        /* ─── TABLE ROWS ─── */
+        .data-table tbody tr {
+            border-bottom: 1px solid var(--c-gray-100);
+            transition: background 0.12s;
+        }
+        .data-table tbody tr:last-child { border-bottom: none; }
+        .data-table tbody tr:hover > td { background: var(--c-gray-50); }
+
+        /* Dragged row — ghost/lifted card effect matching Figma */
+        .data-table tbody tr.row-dragging { opacity: 0.4; position: relative; }
+        .data-table tbody tr.row-dragging > td {
+            background: var(--c-drag-bg) !important;
+        }
+        .data-table tbody tr.row-dragging > td:first-child {
+            border-left: 3px solid var(--c-blue-light);
+        }
+
+        /* Placeholder row — dashed blue box where row will land */
+        .data-table tbody tr.row-placeholder > td {
+            padding: 0 !important;
+            border-right: none !important;
+        }
+        .data-table tbody tr.row-placeholder .placeholder-inner {
+            height: 100%;
+            margin: 4px 6px;
+            background: #dff0fb;
+            border: 2px dashed var(--c-blue-light);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--c-blue);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.2px;
+            pointer-events: none;
+            gap: 6px;
+        }
+
+        .data-table td {
+            padding: 7px 8px;
+            border-right: 1px solid var(--c-gray-100);
+            vertical-align: middle;
+            color: var(--c-black);
+            background: var(--c-white);
+        }
+        .data-table td:last-child { border-right: none; }
+
+        /* survey cell with remove */
+        .cell-survey {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            min-width: 90px;
+        }
+        .remove-btn {
+            background: none;
+            border: none;
+            padding: 3px;
+            cursor: pointer;
+            color: var(--c-gray-400);
+            font-size: 15px;
+            line-height: 1;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.15s, background 0.15s;
+            flex-shrink: 0;
+        }
+        .remove-btn:hover { color: var(--c-danger); background: rgba(217,83,79,0.1); }
+
+        /* dropdown cell width */
+        .td-dd { width: 145px; min-width: 130px; }
+        .td-dd-wide { width: 180px; min-width: 160px; }
+
+        /* empty state */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--c-gray-400);
+            font-size: 14px;
+        }
+
+        svg { display: inline-block; vertical-align: middle; }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 1200px) {
+            .page-header { flex-wrap: wrap; gap: 12px; }
+            .filter-strip { height: auto; }
+            .fs-cell { height: auto; min-height: 48px; padding: 8px 14px; }
+            .table-section { padding: 16px 20px 32px; }
+            .page-body { padding: 20px 20px 0; }
+        }
+
+        @media (max-width: 900px) {
+            .topnav { padding: 0 16px; }
+            .page-header { padding: 12px 16px; }
+            .page-body { padding: 16px 16px 0; }
+            .page-title { font-size: 22px; }
+            .description { font-size: 13px; }
+            .table-section { padding: 14px 16px 28px; }
+            .btn { font-size: 13px; padding: 6px 14px; }
+        }
+
+        @media (max-width: 640px) {
+            .topnav { height: auto; flex-wrap: wrap; padding: 10px 14px; gap: 6px; min-height: 55px; }
+            .topnav-right { margin-left: auto; }
+            .page-header { padding: 10px 14px; flex-direction: column; align-items: flex-start; }
+            .page-title { font-size: 20px; }
+            .page-header-actions { width: 100%; flex-wrap: wrap; }
+            .page-body { padding: 14px 14px 0; }
+            .table-section { padding: 12px 14px 24px; }
+            .btn { padding: 6px 12px; font-size: 12px; }
+        }
+
+        @media (max-width: 420px) {
+            .page-title { font-size: 18px; }
+            .search-pill { min-width: 160px; }
+            .search-pill input { width: 80px; }
+            .description { font-size: 13px; }
+        }
+
+        /* ─── MODALS ─── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-dialog {
+            background: var(--c-white);
+            border-radius: 4px;
+            border-top: 5px solid #FEDD0E;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+            animation: modalIn 0.18s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 22px 24px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--c-black);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--c-gray-400);
+            font-size: 16px;
+            line-height: 1;
+            padding: 4px;
+            border-radius: 3px;
+            flex-shrink: 0;
+            transition: color 0.15s, background 0.15s;
+            font-family: var(--font);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover { color: var(--c-black); background: var(--c-gray-100); }
+
+        .modal-body {
+            padding: 0 24px 20px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--c-black);
+            border-bottom: 1px solid var(--c-gray-100);
+        }
+
+        .modal-footer {
+            padding: 14px 24px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .modal-warn-icon {
+            color: #f0a500;
+            font-size: 22px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════ TOP NAV ═══════════════ -->
+<nav class="topnav">
+    <div class="topnav-brand">
+        <img src="icons/logo-companalyst.svg" alt="" aria-hidden="true">
+    </div>
+    <div class="topnav-divider" aria-hidden="true"></div>
+    <span class="topnav-client">Salary Test</span>
+    <div class="topnav-right">
+        <div class="user-avatar">
+            <i class="fa-solid fa-user" style="font-size:13px;color:rgba(255,255,255,0.85);" aria-hidden="true"></i>
+        </div>
+        <span class="user-name">User</span>
+        <i class="fa-solid fa-caret-down" style="font-size:11px;opacity:0.8;" aria-hidden="true"></i>
+    </div>
+</nav>
+
+<!-- ═══════════════ PAGE HEADER ═══════════════ -->
+<header class="page-header">
+    <h1 class="page-title">Manage Match Priority</h1>
+    <div class="page-header-actions">
+        <button class="btn btn-outline" id="btnCancel" type="button">Cancel</button>
+        <button class="btn btn-primary" id="btnSave" type="button">
+            <i class="fa-solid fa-check" aria-hidden="true"></i>
+            Save
+        </button>
+        <img id="btnExport" class="btn" src="icons/icon-export.svg" alt="" aria-hidden="true">
+    </div>
+</header>
+
+<!-- ═══════════════ PAGE BODY ═══════════════ -->
+<div class="page-body">
+    <p class="description">
+        Manage the hierarchy of your survey job matches in relation to your company job by adjusting the Match Group and Priority assigned. The survey job in Priority&nbsp;#1 in each group is independent of one another, while the corresponding survey job match priorities in a single group are lower priority alternatives to the first survey job match listed in that group. Please note you may need to side scroll horizontally on this page to view all of the data.
+    </p>
+    <div class="reset-link-wrapper">
+            <a class="reset-link" href="#" id="btnResetAll" role="button">
+                <img src="icons/icon-refresh.svg" alt="" aria-hidden="true">
+                Reset All
+            </a>
+    </div>
+
+    <!-- ═══════════════ FILTER STRIP ═══════════════ -->
+    <div class="filter-strip">
+        <!-- Results count -->
+        <div class="fs-cell fs-count">
+            <span id="resultCount">7</span>&nbsp;Results
+        </div>
+
+        <!-- Job Family -->
+        <div class="fs-cell fs-filter" tabindex="0" role="button" aria-label="Filter by Job Family">
+            <span class="fs-filter-label">Job Family</span>
+            <span class="fs-filter-value">16 Families <i class="fa-solid fa-chevron-down" style="font-size:9px;" aria-hidden="true"></i></span>
+        </div>
+
+        <!-- Job Level -->
+        <div class="fs-cell fs-filter" tabindex="0" role="button" aria-label="Filter by Job Level">
+            <span class="fs-filter-label">Job Level</span>
+            <span class="fs-filter-value">10 Levels <i class="fa-solid fa-chevron-down" style="font-size:9px;" aria-hidden="true"></i></span>
+        </div>
+
+        <!-- Filter Label tabs -->
+        <div class="fs-cell fs-tabs">
+            <span class="fs-filter-label">Filter Label</span>
+            <div class="fs-tabs-row" role="tablist" aria-label="Filter label tabs">
+                <button class="fs-tab" role="tab" aria-selected="false" onclick="setActiveTab(this)">Official</button>
+                <button class="fs-tab" role="tab" aria-selected="false" onclick="setActiveTab(this)">Draft</button>
+                <button class="fs-tab active" role="tab" aria-selected="true" onclick="setActiveTab(this)">All</button>
+            </div>
+        </div>
+
+        <!-- Survey -->
+        <div class="fs-cell fs-filter" tabindex="0" role="button" aria-label="Filter by Survey">
+            <span class="fs-filter-label">Survey</span>
+            <span class="fs-filter-value">All (3) <i class="fa-solid fa-chevron-down" style="font-size:9px;" aria-hidden="true"></i></span>
+        </div>
+
+        <!-- Checkbox: show updated jobs -->
+        <div class="fs-cell fs-check">
+            <label class="custom-check">
+                <input type="checkbox" id="cbUpdated" onchange="handleCbUpdated(this.checked)">
+                Show only just updated jobs
+            </label>
+        </div>
+
+        <!-- Search box -->
+        <div class="fs-cell fs-search">
+            <div class="search-pill">
+                <i class="fa-solid fa-magnifying-glass" style="font-size:13px;color:var(--c-gray-400);" aria-hidden="true"></i>
+                <input type="text" id="searchInput" placeholder="Search..." aria-label="Search records" oninput="handleSearch(this.value)">
+            </div>
+        </div>
+
+        <!-- Add Group button -->
+        <div class="fs-cell" style="padding: 0 12px;">
+            <button class="btn btn-blue" type="button" onclick="addRow()" style="font-size:13px;padding:5px 14px;">
+                <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
+                Add Group 1
+            </button>
+        </div>
+
+        <!-- Toggle: Show Survey Fields -->
+        <div class="fs-cell fs-toggle">
+            <span class="toggle-label">Show Survey Fields</span>
+            <label class="toggle-switch" title="Toggle survey fields">
+                <input type="checkbox" id="tglSurvey" onchange="onToggleSurvey(this.checked)">
+                <div class="toggle-track"></div>
+                <div class="toggle-knob"></div>
+            </label>
+        </div>
+
+        <!-- Toggle: Show Adjustments -->
+        <div class="fs-cell fs-toggle">
+            <span class="toggle-label">Show Adjustments</span>
+            <label class="toggle-switch" title="Toggle adjustments">
+                <input type="checkbox" id="tglAdj" onchange="onToggleAdj(this.checked)">
+                <div class="toggle-track"></div>
+                <div class="toggle-knob"></div>
+            </label>
+        </div>
+
+        <!-- Freeze button in filter strip -->
+        <div class="fs-cell fs-freeze-cell">
+            <button class="btn-freeze-strip" id="btnFreeze" type="button" onclick="toggleFreeze(this)">
+                Freeze
+            </button>
+        </div>
+
+        <!-- Filter icon -->
+        <div class="fs-cell fs-icon" tabindex="0" role="button" aria-label="Column filters" title="Column filters">
+            <img src="icons/icon-filter.svg" alt="" aria-hidden="true">
+        </div>
+
+        <!-- Columns icon -->
+        <div class="fs-cell fs-icon" tabindex="0" role="button" aria-label="Column settings" title="Column settings">
+            <img src="icons/icon-columns.svg" alt="" aria-hidden="true">
+        </div>
+    </div>
+</div><!-- /.page-body -->
+
+<!-- ═══════════════ TABLE ═══════════════ -->
+<div class="table-section">
+    <div class="table-wrapper">
+        <table class="data-table" id="dataTable">
+            <thead>
+                <tr>
+                    <th>
+                        <div class="th-inner" onclick="sortBy('jobCode')" role="button" tabindex="0">
+                            Company Job Code <img src="icons/icon-sort.svg" alt="" aria-hidden="true">
+                        </div>
+                    </th>
+                    <th>
+                        <div class="th-inner" onclick="sortBy('level')" role="button" tabindex="0">
+                            Company Job Level <img src="icons/icon-sort.svg" alt="" aria-hidden="true">
+                        </div>
+                    </th>
+                    <th>
+                        <div class="th-inner" onclick="sortBy('label')" role="button" tabindex="0">
+                            Filter Label <img src="icons/icon-sort.svg" alt="" aria-hidden="true">
+                        </div>
+                    </th>
+                    <th>Survey</th>
+                    <th class="td-dd">
+                        <div class="th-inner" onclick="sortBy('matchGroup')" role="button" tabindex="0">
+                            Match Group <img src="icons/icon-sort.svg" alt="" aria-hidden="true">
+                        </div>
+                    </th>
+                    <th class="td-dd-wide">Priority #1<br>Survey Job Code</th>
+                    <th class="td-dd-wide">Priority #2<br>Survey Job Code</th>
+                    <th class="td-dd-wide">Priority #3<br>Survey Job Code</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ═══════════════ MODAL: WARNING (>250 jobs) ═══════════════ -->
+<div class="modal-overlay" id="modalWarning" role="dialog" aria-modal="true" aria-labelledby="modalWarningTitle">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <span class="modal-title" id="modalWarningTitle">
+                <i class="fa-solid fa-triangle-exclamation modal-warn-icon" aria-hidden="true"></i>
+                Warning
+            </span>
+            <button class="modal-close" onclick="closeModal('modalWarning')" aria-label="Close warning">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            Pricing more than 250 jobs in several pay markets at one time may take some time. We recommend selecting under 250 jobs to ensure optimal performance. Would you still like to proceed with all of your company jobs?
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="closeModal('modalWarning')">No, cancel</button>
+            <button class="btn btn-blue" onclick="proceedDespiteWarning()">Yes, proceed</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ MODAL: SAVE CONFIRMATION (export flow) ═══════════════ -->
+<div class="modal-overlay" id="modalSaveConfirm" role="dialog" aria-modal="true" aria-labelledby="modalSaveTitle">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <span class="modal-title" id="modalSaveTitle">
+                <i class="fa-solid fa-triangle-exclamation modal-warn-icon" aria-hidden="true"></i>
+                Save Confirmation
+            </span>
+            <button class="modal-close" onclick="closeModal('modalSaveConfirm')" aria-label="Close">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            You have made changes on the Manage Match Priority page that have not been saved yet. Unsaved changes will not be exported. Do you want to save these changes before exporting?
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="exportWithoutSaving()">No, export without saving</button>
+            <button class="btn btn-blue" onclick="saveAndExport()">Yes, save &amp; export</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ═══════ DATA ═══════ */
+let tableData = [
+    { id:1, jobCode:'J1004', level:'M04', label:'1', survey:'Radford',             matchGroup:'MF-PRIM-M4', p1:'',                                    p2:'',                 p3:'' },
+    { id:2, jobCode:'J1005', level:'M04', label:'1', survey:'Mercer',              matchGroup:'MF-SEC-M4',  p1:'Radford - Global Compensation Database',p2:'',                 p3:'' },
+    { id:3, jobCode:'J1006', level:'P03', label:'2', survey:'Willis Towers Watson',matchGroup:'MF-PRIM-P3', p1:'',                                    p2:'',                 p3:''},
+    { id:4, jobCode:'J1007', level:'P04', label:'1', survey:'Radford',             matchGroup:'MF-PRIM-P4', p1:'Mercer Total Remuneration Survey',     p2:'Radford - Global Compensation Database',p3:'' },
+    { id:5, jobCode:'J1008', level:'M05', label:'3', survey:'Mercer',              matchGroup:'MF-SEC-M5',  p1:'',                                    p2:'',                 p3:'' },
+    { id:6, jobCode:'J1009', level:'P02', label:'2', survey:'Willis Towers Watson',matchGroup:'MF-PRIM-P2', p1:'Radford - Global Compensation Database',p2:'',              p3:'' },
+    { id:7, jobCode:'J1010', level:'M03', label:'1', survey:'Radford',             matchGroup:'MF-PRIM-M3', p1:'',                                    p2:'Mercer Total Remuneration Survey', p3:'' },
+];
+
+const MATCH_GROUPS = [
+    '-- Select One --',
+    'MF-PRIM-M3','MF-PRIM-M4','MF-PRIM-M5',
+    'MF-PRIM-P2','MF-PRIM-P3','MF-PRIM-P4',
+    'MF-SEC-M4','MF-SEC-M5',
+];
+const PRIORITY_OPTS = [
+    '-- Add Priority --',
+    'Radford - Global Compensation Database',
+    'Mercer Total Remuneration Survey',
+    'Willis Towers Watson - General Industry',
+    'Aon Hewitt Compensation Survey',
+    'Culpepper Total Compensation Survey',
+];
+
+let searchQuery = '';
+let sortKey = null;
+let sortDir = 'asc';
+let dragSrcId = null;
+let dragPlaceholder = null;
+
+function makePlaceholder(height) {
+    const pl = document.createElement('tr');
+    pl.className = 'row-placeholder';
+    pl.innerHTML = `<td colspan="8"><div class="placeholder-inner"><i class="fa-solid fa-arrows-up-down" style="margin-right:6px;font-size:12px;" aria-hidden="true"></i>Drop in middle to Create new Match Group</div></td>`;
+    pl.style.height = height + 'px';
+    return pl;
+}
+
+function cleanupDrag() {
+    if (dragPlaceholder && dragPlaceholder.parentNode) {
+        dragPlaceholder.parentNode.removeChild(dragPlaceholder);
+    }
+    dragPlaceholder = null;
+    dragSrcId = null;
+}
+
+/* ═══════ RENDER ═══════ */
+function render() {
+    const tbody = document.getElementById('tableBody');
+    const q = searchQuery.toLowerCase();
+    let rows = tableData.filter(r => {
+        if (!q) return true;
+        return [r.jobCode, r.level, r.label, r.survey, r.matchGroup, r.p1, r.p2, r.p3].join(' ').toLowerCase().includes(q);
+    });
+    document.getElementById('resultCount').textContent = rows.length;
+    tbody.innerHTML = '';
+
+    if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No records match your search.</td></tr>';
+        return;
+    }
+
+    rows.forEach(row => {
+        const tr = buildRow(row);
+        tbody.appendChild(tr);
+    });
+}
+
+function buildRow(row) {
+    const tr = document.createElement('tr');
+    tr.dataset.id = row.id;
+    tr.draggable = true;
+
+    tr.innerHTML = `
+        <td>${h(row.jobCode)}</td>
+        <td>${h(row.level)}</td>
+        <td>${h(row.label)}</td>
+        <td>
+            <div class="cell-survey">
+                <span>${h(row.survey)}</span>
+                <button class="remove-btn" title="Remove row" aria-label="Remove ${h(row.jobCode)}" onclick="removeRow(${row.id})">
+                    <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+        </td>
+        <td class="td-dd">${dropdown('mg'+row.id, MATCH_GROUPS, row.matchGroup || '-- Select One --')}</td>
+        <td class="td-dd-wide">${dropdown('p1'+row.id, PRIORITY_OPTS, row.p1 || '-- Add Priority --')}</td>
+        <td class="td-dd-wide">${dropdown('p2'+row.id, PRIORITY_OPTS, row.p2 || '-- Add Priority --')}</td>
+        <td class="td-dd-wide">${dropdown('p3'+row.id, PRIORITY_OPTS, row.p3 || '-- Add Priority --')}</td>
+    `;
+
+    /* ── Drag events ── */
+    tr.addEventListener('dragstart', e => {
+        dragSrcId = row.id;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(row.id));
+        // Defer visual so the browser captures the drag image first
+        setTimeout(() => {
+            tr.classList.add('row-dragging');
+            // Insert placeholder below the dragged row
+            dragPlaceholder = makePlaceholder(tr.offsetHeight);
+            tr.parentNode.insertBefore(dragPlaceholder, tr.nextSibling);
+        }, 0);
+    });
+
+    tr.addEventListener('dragend', () => {
+        tr.classList.remove('row-dragging');
+        cleanupDrag();
+    });
+
+    tr.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        if (!dragPlaceholder || dragSrcId === row.id) return;
+        const mid = tr.getBoundingClientRect().top + tr.offsetHeight / 2;
+        if (e.clientY < mid) {
+            tr.parentNode.insertBefore(dragPlaceholder, tr);
+        } else {
+            tr.parentNode.insertBefore(dragPlaceholder, tr.nextSibling);
+        }
+    });
+
+    tr.addEventListener('drop', e => {
+        e.preventDefault();
+        if (!dragPlaceholder || dragSrcId == null) return;
+        // Count how many real rows appear before the placeholder
+        const tbody = document.getElementById('tableBody');
+        let insertAt = 0;
+        for (const child of tbody.children) {
+            if (child === dragPlaceholder) break;
+            if (child.classList.contains('row-placeholder') || child.classList.contains('row-dragging')) continue;
+            insertAt++;
+        }
+        const srcIdx = tableData.findIndex(r => r.id === dragSrcId);
+        if (srcIdx >= 0) {
+            const [item] = tableData.splice(srcIdx, 1);
+            // If we removed an item before the insertion point, adjust by -1
+            const adjusted = srcIdx < insertAt ? insertAt - 1 : insertAt;
+            tableData.splice(adjusted, 0, item);
+        }
+        dragSrcId = null;
+        cleanupDrag();
+        render();
+    });
+
+    /* wire dropdowns */
+    wireDropdowns(tr, row);
+    return tr;
+}
+
+/* ═══════ DROPDOWN HTML + WIRE ═══════ */
+function dropdown(uid, options, current) {
+    const isPlaceholder = !current || current.startsWith('--');
+    const items = options.map(o =>
+        `<div class="cselect-option${o===current?' selected':''}" data-val="${h(o)}">${h(o)}</div>`
+    ).join('');
+    return `
+        <div class="cselect" id="cs_${uid}">
+            <button type="button" class="cselect-btn" id="csb_${uid}" aria-haspopup="listbox" aria-expanded="false">
+                <span class="cselect-text${isPlaceholder?' placeholder':''}" id="cst_${uid}">${h(current)}</span>
+                <i class="fa-solid fa-chevron-down cselect-chevron" aria-hidden="true"></i>
+            </button>
+            <div class="cselect-menu" id="csm_${uid}" role="listbox">${items}</div>
+        </div>`;
+}
+
+function wireDropdowns(tr, row) {
+    tr.querySelectorAll('.cselect').forEach(wrap => {
+        const btn  = wrap.querySelector('.cselect-btn');
+        const menu = wrap.querySelector('.cselect-menu');
+        const txt  = wrap.querySelector('.cselect-text');
+        const uid  = wrap.id.replace('cs_','');
+
+        btn.addEventListener('click', e => {
+            e.stopPropagation();
+            const wasOpen = menu.classList.contains('open');
+            closeAllMenus();
+            if (!wasOpen) {
+                menu.classList.add('open');
+                btn.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
+                // Use fixed positioning so the menu escapes overflow:auto on table-wrapper
+                const rect = btn.getBoundingClientRect();
+                menu.style.position = 'fixed';
+                menu.style.left = rect.left + 'px';
+                menu.style.width = Math.max(rect.width, 160) + 'px';
+                menu.style.minWidth = '';
+                if (window.innerHeight - rect.bottom < 210) {
+                    menu.style.top = 'auto';
+                    menu.style.bottom = (window.innerHeight - rect.top) + 'px';
+                } else {
+                    menu.style.top = (rect.bottom + 2) + 'px';
+                    menu.style.bottom = 'auto';
+                }
+            }
+        });
+
+        menu.querySelectorAll('.cselect-option').forEach(opt => {
+            opt.addEventListener('click', e => {
+                e.stopPropagation();
+                const val = opt.dataset.val;
+                const isPlaceholder = val.startsWith('--');
+                txt.textContent = val;
+                txt.className = 'cselect-text' + (isPlaceholder ? ' placeholder' : '');
+                menu.querySelectorAll('.cselect-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                /* update data */
+                const dataRow = tableData.find(r => r.id === row.id);
+                if (dataRow) {
+                    if (uid.startsWith('mg'))      dataRow.matchGroup = val;
+                    else if (uid.startsWith('p1')) dataRow.p1 = val;
+                    else if (uid.startsWith('p2')) dataRow.p2 = val;
+                    else if (uid.startsWith('p3')) dataRow.p3 = val;
+                }
+                closeAllMenus();
+            });
+        });
+    });
+}
+
+function closeAllMenus() {
+    document.querySelectorAll('.cselect-menu.open').forEach(m => {
+        m.classList.remove('open');
+        const b = m.previousElementSibling;
+        if (b) { b.classList.remove('open'); b.setAttribute('aria-expanded','false'); }
+    });
+}
+document.addEventListener('click', closeAllMenus);
+// Close dropdowns when table scrolls horizontally (menus use fixed position)
+document.addEventListener('scroll', closeAllMenus, true);
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+        closeAllMenus();
+        document.querySelectorAll('.modal-overlay.open').forEach(m => closeModal(m.id));
+    }
+});
+
+/* ═══════ HELPERS ═══════ */
+function h(s) {
+    return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function setField(id, key, val) {
+    const r = tableData.find(r => r.id===id);
+    if (r) r[key] = val;
+}
+
+/* ═══════ ACTIONS ═══════ */
+function removeRow(id) {
+    if (!confirm('Remove this row?')) return;
+    tableData = tableData.filter(r => r.id !== id);
+    render();
+}
+
+function addRow() {
+    const newId = Date.now();
+    tableData.push({ id:newId, jobCode:'J'+String(newId).slice(-4), level:'M04', label:'1', survey:'Radford', matchGroup:'', p1:'', p2:'', p3:'' });
+    render();
+}
+
+function handleSearch(val) { searchQuery = val; render(); }
+function handleCbUpdated(checked) { console.log('Show updated:', checked); }
+function onToggleSurvey(on) { console.log('Survey fields:', on); }
+function onToggleAdj(on) { console.log('Adjustments:', on); }
+
+/* ═══════ MODALS ═══════ */
+function openModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    // Focus first focusable element
+    const focusable = el.querySelector('button, [tabindex]');
+    if (focusable) setTimeout(() => focusable.focus(), 50);
+}
+
+function closeModal(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('open');
+    // Restore scroll only if no other modal is open
+    if (!document.querySelector('.modal-overlay.open')) {
+        document.body.style.overflow = '';
+    }
+}
+
+// Close modal when clicking on overlay backdrop
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+        if (e.target === overlay) closeModal(overlay.id);
+    });
+});
+
+/* Warning modal actions */
+function proceedDespiteWarning() {
+    closeModal('modalWarning');
+    console.log('User confirmed: proceeding with >250 jobs');
+    // Hook: place real bulk-save logic here
+}
+
+/* Save Confirmation modal actions */
+function exportWithoutSaving() {
+    closeModal('modalSaveConfirm');
+    console.log('Exporting without saving...');
+    // Hook: trigger actual export
+    alert('Export started (without saving).');
+}
+
+function saveAndExport() {
+    closeModal('modalSaveConfirm');
+    console.log('Saving then exporting...');
+    // Hook: trigger save then export
+    alert('Changes saved. Export started.');
+}
+
+function setActiveTab(tab) {
+    tab.closest('.fs-tabs-row').querySelectorAll('.fs-tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected','false');
+    });
+    tab.classList.add('active');
+    tab.setAttribute('aria-selected','true');
+}
+
+function sortBy(key) {
+    if (sortKey === key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    else { sortKey = key; sortDir = 'asc'; }
+    tableData.sort((a,b) => {
+        const va = String(a[key]).toLowerCase();
+        const vb = String(b[key]).toLowerCase();
+        return sortDir==='asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    });
+    render();
+}
+
+document.getElementById('btnResetAll').addEventListener('click', e => {
+    e.preventDefault();
+    searchQuery = '';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('cbUpdated').checked = false;
+    document.querySelectorAll('.fs-tab').forEach((t,i) => {
+        const isAll = t.textContent.trim()==='All';
+        t.classList.toggle('active', isAll);
+        t.setAttribute('aria-selected', isAll ? 'true' : 'false');
+    });
+    sortKey = null; sortDir = 'asc';
+    render();
+});
+
+function toggleFreeze(btn) {
+    btn.classList.toggle('active');
+}
+
+document.getElementById('btnCancel').addEventListener('click', () => {
+    if (confirm('Discard unsaved changes?')) history.back();
+});
+
+// Save: show warning if simulating >250 jobs, otherwise save directly
+document.getElementById('btnSave').addEventListener('click', () => {
+    // In production: check actual selected job count; here we demo with tableData.length > 4
+    if (tableData.length > 4) {
+        openModal('modalWarning');
+    } else {
+        alert('Changes saved successfully!');
+    }
+});
+
+// Export: show save-confirmation modal (unsaved changes flow)
+document.getElementById('btnExport').addEventListener('click', () => {
+    openModal('modalSaveConfirm');
+});
+
+/* init */
+render();
+</script>
+</body>
+</html>

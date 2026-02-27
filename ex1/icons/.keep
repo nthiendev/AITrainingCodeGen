@@ -1,0 +1,18 @@
+# Drop Figma-exported SVG files here.
+#
+# Expected icon filenames (from index-claudecode.html):
+#   logo-companalyst.svg   — CompAnalyst brand logo (topnav)
+#   icon-filter.svg        — Filter/sliders icon (filter strip right side)
+#   icon-columns.svg       — Column settings icon (filter strip right side)
+#   icon-drag.svg          — Drag handle (≡ grip, table rows)
+#   icon-sort.svg          — Sort arrows (table column headers)
+#   icon-export.svg        — Export icon (page header)
+#   icon-reset.svg         — Reset All arrow (page body)
+#   icon-snowflake.svg     — Freeze button icon
+#   icon-warning.svg       — Warning modal icon
+#   icon-save.svg          — Save/floppy icon
+#
+# Once provided, icons can be used as:
+#   <img src="icons/logo-companalyst.svg" alt="" aria-hidden="true">
+# or inlined with:
+#   fetch('icons/icon-filter.svg').then(r => r.text()).then(svg => el.innerHTML = svg)
